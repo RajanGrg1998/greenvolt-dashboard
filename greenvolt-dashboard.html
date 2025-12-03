@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GreenVolt Energy | Incident Portal</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- React & ReactDOM -->
+    <script
+      crossorigin
+      src="https://unpkg.com/react@18/umd/react.production.min.js"
+    ></script>
+    <script
+      crossorigin
+      src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"
+    ></script>
+
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .animate-fade-in-down {
+        animation: fadeInDown 0.5s ease-out;
+      }
+      .animate-fade-in {
+        animation: fadeIn 0.3s ease-out;
+      }
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-white text-slate-900">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      // --- Icons (Implemented as components to avoid external dependencies) ---
+      const Icon = ({ path, className }) => (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={className}
+        >
+          {path}
+        </svg>
+      );
+
+      const Zap = (props) => (
+        <Icon
+          {...props}
+          path={
+            <>
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </>
+          }
+        />
+      );
+      const Wind = (props) => (
+        <Icon
+          {...props}
+          path={
+            <>
+              <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
+            </>
+          }
+        />
+      );
+      const Sun = (props) => (
+        <Icon
+          {...props}
+          path={
+            <>
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </>
+          }
+        />
+      );
+      const Activity = (props) => (
+        <Icon
+          {...props}
+          path={
+            <>
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </>
+          }
+        />
+      );
+      const AlertTriangle = (props) => (
+        <Icon
+          {...props}
+          path={
+            <>
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </>
+          }
+        />
+      );
+      const ShieldAlert = (props) => (
+        <Icon
+          {...props}
+          path={
+            <>
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </>
+          }
+        />
+      );
+      const CheckCircle = (props) => (
+        <Icon
+          {...props}
+          path={
+            <>
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </>
+          }
+        />
+      );
+      const Clock = (props) => (
+        <Icon
+          {...props}
+          path={
+            <>
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </>
+          }
+        />
+      );
+      const MenuIcon = (props) => (
+        <Icon
+          {...props}
+          path={
+            <>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </>
+          }
+        />
+      );
+      const XIcon = (props) => (
+        <Icon
+          {...props}
+          path={
+            <>
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </>
+          }
+        />
+      );
+      const ChevronRight = (props) => (
+        <Icon
+          {...props}
+          path={
+            <>
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </>
+          }
+        />
+      );
+      const ChevronDown = (props) => (
+        <Icon
+          {...props}
+          path={
+            <>
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </>
+          }
+        />
+      );
+      const ChevronUp = (props) => (
+        <Icon
+          {...props}
+          path={
+            <>
+              <polyline points="18 15 12 9 6 15"></polyline>
+            </>
+          }
+        />
+      );
+      const Globe = (props) => (
+        <Icon
+          {...props}
+          path={
+            <>
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </>
+          }
+        />
+      );
+      const MessageSquare = (props) => (
+        <Icon
+          {...props}
+          path={
+            <>
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </>
+          }
+        />
+      );
+      const Send = (props) => (
+        <Icon
+          {...props}
+          path={
+            <>
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </>
+          }
+        />
+      );
+      const HelpCircle = (props) => (
+        <Icon
+          {...props}
+          path={
+            <>
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </>
+          }
+        />
+      );
+      const Phone = (props) => (
+        <Icon
+          {...props}
+          path={
+            <>
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </>
+          }
+        />
+      );
+      const Mail = (props) => (
+        <Icon
+          {...props}
+          path={
+            <>
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </>
+          }
+        />
+      );
+
+      // --- Navbar Component ---
+      const Navbar = ({ toggleMenu, isMenuOpen, onNavigate, currentPage }) => (
+        <nav
+          className={`bg-white/90 text-slate-900 border-gray-200 shadow-sm backdrop-blur-md sticky top-0 z-40 border-b transition-colors duration-300`}
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between h-16">
+              <div
+                className="flex items-center cursor-pointer"
+                onClick={() => onNavigate("landing")}
+              >
+                <div className="bg-emerald-500 p-1.5 rounded-lg mr-2">
+                  <Zap className="h-6 w-6 text-white" />
+                </div>
+                <span className="font-bold text-xl tracking-tight">
+                  GreenVolt
+                  <span className="text-emerald-500 font-light">Energy</span>
+                </span>
+              </div>
+              <div className="hidden md:block">
+                <div className="ml-10 flex items-baseline space-x-8">
+                  <button
+                    onClick={() => onNavigate("landing")}
+                    className="transition px-3 py-2 rounded-md text-sm font-medium hover:text-emerald-600"
+                  >
+                    Home
+                  </button>
+                  <a
+                    href="#"
+                    className="transition px-3 py-2 rounded-md text-sm font-medium hover:text-emerald-600"
+                  >
+                    Solutions
+                  </a>
+                  <a
+                    href="#"
+                    className="transition px-3 py-2 rounded-md text-sm font-medium hover:text-emerald-600"
+                  >
+                    Grid Network
+                  </a>
+                  <a
+                    href="#"
+                    className="transition px-3 py-2 rounded-md text-sm font-medium hover:text-emerald-600"
+                  >
+                    Investors
+                  </a>
+                </div>
+              </div>
+              <div className="-mr-2 flex md:hidden">
+                <button
+                  onClick={toggleMenu}
+                  className="inline-flex items-center justify-center p-2 rounded-md focus:outline-none text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+                >
+                  {isMenuOpen ? (
+                    <XIcon className="h-6 w-6" />
+                  ) : (
+                    <MenuIcon className="h-6 w-6" />
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+          {isMenuOpen && (
+            <div className="md:hidden bg-gray-50">
+              <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <button
+                  onClick={() => {
+                    onNavigate("landing");
+                    toggleMenu();
+                  }}
+                  className="block w-full text-left px-3 py-2 rounded-md text-base font-medium opacity-80 hover:opacity-100"
+                >
+                  Home
+                </button>
+                <a
+                  href="#"
+                  className="block px-3 py-2 rounded-md text-base font-medium opacity-80 hover:opacity-100"
+                >
+                  Solutions
+                </a>
+                <a
+                  href="#"
+                  className="block px-3 py-2 rounded-md text-base font-medium opacity-80 hover:opacity-100"
+                >
+                  Grid Network
+                </a>
+              </div>
+            </div>
+          )}
+        </nav>
+      );
+
+      // --- Landing Page Components ---
+      const Hero = () => (
+        <div className="relative bg-white overflow-hidden">
+          <div className="absolute inset-0">
+            <img
+              src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80"
+              alt="Green Energy Grid"
+              className="w-full h-full object-cover opacity-10"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-white via-white/80 to-transparent"></div>
+          </div>
+          <div className="relative max-w-7xl mx-auto py-24 px-4 sm:py-32 sm:px-6 lg:px-8">
+            <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+              Powering the Future <br />
+              <span className="text-emerald-500">Sustainably & Securely</span>
+            </h1>
+            <p className="mt-6 text-xl text-slate-600 max-w-3xl">
+              GreenVolt Energy is leading the transition to a smarter, more
+              resilient grid. We combine renewable generation with advanced
+              SCADA monitoring to deliver reliable power to millions.
+            </p>
+            <div className="mt-10 flex space-x-4">
+              <button className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-emerald-500 hover:bg-emerald-600 transition">
+                Our Infrastructure
+              </button>
+              <button className="inline-flex items-center px-6 py-3 border border-gray-300 text-base font-medium rounded-md text-slate-700 bg-white hover:bg-gray-50 transition shadow-sm">
+                Sustainability Report
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+
+      const Features = () => (
+        <div className="py-12 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center">
+              <h2 className="text-base text-emerald-600 font-semibold tracking-wide uppercase">
+                Why GreenVolt?
+              </h2>
+              <p className="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                Engineered for Resilience
+              </p>
+            </div>
+            <div className="mt-10">
+              <dl className="space-y-10 md:space-y-0 md:grid md:grid-cols-3 md:gap-x-8 md:gap-y-10">
+                <div className="relative">
+                  <dt>
+                    <div className="absolute flex items-center justify-center h-12 w-12 rounded-md bg-emerald-500 text-white">
+                      <Wind className="h-6 w-6" />
+                    </div>
+                    <p className="ml-16 text-lg leading-6 font-medium text-gray-900">
+                      Wind Generation
+                    </p>
+                  </dt>
+                  <dd className="mt-2 ml-16 text-base text-gray-500">
+                    Harnessing offshore and onshore currents to provide base
+                    load capabilities with minimal carbon footprint.
+                  </dd>
+                </div>
+                <div className="relative">
+                  <dt>
+                    <div className="absolute flex items-center justify-center h-12 w-12 rounded-md bg-emerald-500 text-white">
+                      <Sun className="h-6 w-6" />
+                    </div>
+                    <p className="ml-16 text-lg leading-6 font-medium text-gray-900">
+                      Solar Arrays
+                    </p>
+                  </dt>
+                  <dd className="mt-2 ml-16 text-base text-gray-500">
+                    Distributed solar farms integrated with smart storage
+                    solutions to manage peak demand efficiently.
+                  </dd>
+                </div>
+                <div className="relative">
+                  <dt>
+                    <div className="absolute flex items-center justify-center h-12 w-12 rounded-md bg-emerald-500 text-white">
+                      <Activity className="h-6 w-6" />
+                    </div>
+                    <p className="ml-16 text-lg leading-6 font-medium text-gray-900">
+                      Smart Grid Monitoring
+                    </p>
+                  </dt>
+                  <dd className="mt-2 ml-16 text-base text-gray-500">
+                    Advanced SCADA systems providing real-time visibility and
+                    automated load balancing across the network.
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      );
+
+      // --- Incident Report Components ---
+      const IncidentHeader = () => (
+        <div className="bg-white border-b border-gray-200 py-10 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-500 via-orange-400 to-emerald-500"></div>
+          <div className="max-w-7xl mx-auto">
+            <div className="flex flex-col md:flex-row md:items-start justify-between">
+              <div>
+                <div className="flex items-center space-x-2 text-red-600 mb-3">
+                  <ShieldAlert className="h-5 w-5" />
+                  <span className="font-bold tracking-wider uppercase text-sm">
+                    Official Incident Report
+                  </span>
+                </div>
+                <h1 className="text-3xl md:text-5xl font-extrabold text-gray-900 tracking-tight">
+                  SCADA Visibility Lost{" "}
+                  <span className="text-gray-400 font-light">&</span> Malware
+                  Incursion
+                </h1>
+                <p className="mt-4 text-gray-500 max-w-2xl text-lg">
+                  This document details the timeline, impact, and recovery
+                  status of the security incident detected on{" "}
+                  <span className="font-semibold text-gray-900">
+                    December 5, 2025
+                  </span>
+                  .
+                </p>
+              </div>
+              <div className="mt-6 md:mt-0 flex flex-col items-start md:items-end bg-red-50 p-4 rounded-lg border border-red-100">
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase bg-red-100 text-red-700 tracking-wide mb-2">
+                  <span className="w-2 h-2 rounded-full bg-red-600 mr-2 animate-pulse"></span>
+                  Critical Status
+                </span>
+                <p className="text-gray-900 font-mono text-sm font-semibold">
+                  REF: GV-INC-2025-12-05
+                </p>
+                <p className="text-gray-500 text-sm">Updated: Just now</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+
+      const KpiCard = ({
+        title,
+        value,
+        subtext,
+        icon: Icon,
+        colorClass,
+        bgClass,
+      }) => (
+        <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-300">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                {title}
+              </p>
+              <p className={`mt-3 text-3xl font-extrabold text-gray-900`}>
+                {value}
+              </p>
+            </div>
+            <div className={`p-3 rounded-xl ${bgClass}`}>
+              <Icon className={`h-6 w-6 ${colorClass}`} />
+            </div>
+          </div>
+          <div className="mt-4 pt-4 border-t border-gray-50">
+            <p
+              className={`text-sm font-medium flex items-center ${colorClass}`}
+            >
+              {subtext}
+            </p>
+          </div>
+        </div>
+      );
+
+      const TimelineEvent = ({ time, title, desc, isLast }) => (
+        <div className="relative pb-10">
+          {!isLast && (
+            <span
+              className="absolute top-5 left-5 -ml-px h-full w-0.5 bg-gray-200"
+              aria-hidden="true"
+            ></span>
+          )}
+          <div className="relative flex space-x-6">
+            <div>
+              <span className="h-10 w-10 rounded-full bg-white border-2 border-gray-200 flex items-center justify-center shadow-sm z-10 relative">
+                <Clock className="h-5 w-5 text-emerald-600" />
+              </span>
+            </div>
+            <div className="min-w-0 flex-1 pt-1.5 bg-gray-50 p-4 rounded-lg border border-gray-100">
+              <div className="flex justify-between items-center mb-1">
+                <p className="text-base font-bold text-gray-900">{title}</p>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white border border-gray-200 text-gray-500">
+                  {time}
+                </span>
+              </div>
+              <p className="text-sm text-gray-600 leading-relaxed">{desc}</p>
+            </div>
+          </div>
+        </div>
+      );
+
+      const RestorationBar = ({ label, percentage, colorBg, colorText }) => (
+        <div className="mt-5">
+          <div className="flex justify-between mb-2">
+            <span className="text-sm font-semibold text-gray-700">{label}</span>
+            <span className={`text-sm font-bold ${colorText}`}>
+              {percentage}%
+            </span>
+          </div>
+          <div className="w-full bg-gray-100 rounded-full h-3 border border-gray-100">
+            <div
+              className={`h-full rounded-full transition-all duration-1000 shadow-sm ${colorBg}`}
+              style={{ width: `${percentage}%` }}
+            ></div>
+          </div>
+        </div>
+      );
+
+      const FAQItem = ({ question, answer }) => {
+        const [isOpen, setIsOpen] = useState(false);
+        return (
+          <div className="border-b border-gray-100 last:border-0">
+            <button
+              onClick={() => setIsOpen(!isOpen)}
+              className="flex justify-between items-center w-full py-4 text-left focus:outline-none group"
+            >
+              <span className="text-gray-800 font-medium group-hover:text-emerald-600 transition-colors">
+                {question}
+              </span>
+              {isOpen ? (
+                <ChevronUp className="h-5 w-5 text-gray-400" />
+              ) : (
+                <ChevronDown className="h-5 w-5 text-gray-400" />
+              )}
+            </button>
+            {isOpen && (
+              <div className="pb-4 text-gray-600 text-sm leading-relaxed animate-fade-in">
+                {answer}
+              </div>
+            )}
+          </div>
+        );
+      };
+
+      const ContactSupport = () => (
+        <div className="bg-emerald-50 rounded-2xl p-8 border border-emerald-100 mt-8">
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-8">
+            <div className="md:w-1/3">
+              <div className="flex items-center mb-4">
+                <div className="bg-emerald-100 p-2 rounded-lg mr-3">
+                  <MessageSquare className="h-6 w-6 text-emerald-700" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900">
+                  Contact Support
+                </h3>
+              </div>
+              <p className="text-gray-600 mb-6 leading-relaxed">
+                Our specialized response team is available 24/7 to address
+                concerns regarding the incident. Please allow up to 2 hours for
+                a response during this critical period.
+              </p>
+              <div className="space-y-3">
+                <div className="flex items-center text-gray-700">
+                  <Phone className="h-4 w-4 mr-3 text-emerald-600" />
+                  <span className="font-medium">
+                    Emergency Line: 1-888-GV-ALERT
+                  </span>
+                </div>
+                <div className="flex items-center text-gray-700">
+                  <Mail className="h-4 w-4 mr-3 text-emerald-600" />
+                  <span className="font-medium">
+                    incident-response@greenvolt.com
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="md:w-2/3 bg-white p-6 rounded-xl shadow-sm border border-emerald-100/50 w-full">
+              <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+                      Name
+                    </label>
+                    <input
+                      type="text"
+                      className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition"
+                      placeholder="Your Full Name"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition"
+                      placeholder="email@company.com"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+                    Department / ID
+                  </label>
+                  <input
+                    type="text"
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition"
+                    placeholder="e.g. Engineering / ID-4092"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+                    Message
+                  </label>
+                  <textarea
+                    rows="3"
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition resize-none"
+                    placeholder="Describe your inquiry..."
+                  ></textarea>
+                </div>
+                <button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg shadow-lg shadow-emerald-200 transition-all flex items-center justify-center">
+                  <Send className="h-4 w-4 mr-2" />
+                  Send Secure Message
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      );
+
+      const IncidentDashboard = () => (
+        <div className="bg-white min-h-screen pb-20">
+          <IncidentHeader />
+
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+            {/* Overview Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+              <KpiCard
+                title="Grid Stability"
+                value="100%"
+                subtext="Stable & Operational"
+                icon={CheckCircle}
+                colorClass="text-emerald-600"
+                bgClass="bg-emerald-50"
+              />
+              <KpiCard
+                title="SCADA Visibility"
+                value="68%"
+                subtext="Restoring Comms"
+                icon={Activity}
+                colorClass="text-amber-500"
+                bgClass="bg-amber-50"
+              />
+              <KpiCard
+                title="Generation"
+                value="40%"
+                subtext="Ramping Up"
+                icon={Zap}
+                colorClass="text-orange-500"
+                bgClass="bg-orange-50"
+              />
+              <KpiCard
+                title="Threat Status"
+                value="Secure"
+                subtext="Malware Eradicated"
+                icon={ShieldAlert}
+                colorClass="text-blue-600"
+                bgClass="bg-blue-50"
+              />
+            </div>
+
+            {/* Main Content Columns */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">
+              {/* Left Column: Timeline & Findings */}
+              <div className="lg:col-span-2 space-y-10">
+                {/* Findings Grid */}
+                <div className="bg-white rounded-2xl shadow-xl shadow-gray-200/50 p-8 border border-gray-100">
+                  <div className="flex items-center mb-6 border-b border-gray-100 pb-4">
+                    <AlertTriangle className="mr-3 text-red-500 h-6 w-6" />
+                    <h3 className="text-xl font-bold text-gray-900">
+                      Forensic Findings
+                    </h3>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="p-5 bg-red-50/50 rounded-xl border border-red-100 hover:border-red-200 transition-colors">
+                      <h4 className="font-bold text-red-800 mb-2 text-sm uppercase tracking-wide">
+                        Attack Vector
+                      </h4>
+                      <p className="text-sm text-gray-700 leading-relaxed">
+                        Custom ICS Malware (Zero-day) specifically engineered to
+                        cause loss-of-view in critical SCADA systems.
+                      </p>
+                    </div>
+                    <div className="p-5 bg-orange-50/50 rounded-xl border border-orange-100 hover:border-orange-200 transition-colors">
+                      <h4 className="font-bold text-orange-800 mb-2 text-sm uppercase tracking-wide">
+                        Infiltration Point
+                      </h4>
+                      <p className="text-sm text-gray-700 leading-relaxed">
+                        Compromised engineering workstations via 12 external
+                        malicious connections. Unauthorized access detected.
+                      </p>
+                    </div>
+                    <div className="p-5 bg-amber-50/50 rounded-xl border border-amber-100 hover:border-amber-200 transition-colors">
+                      <h4 className="font-bold text-amber-800 mb-2 text-sm uppercase tracking-wide">
+                        Movement
+                      </h4>
+                      <p className="text-sm text-gray-700 leading-relaxed">
+                        4 lateral movement paths and 17 suspicious internal
+                        movements identified. Unauthorized shutdown command
+                        blocked.
+                      </p>
+                    </div>
+                    <div className="p-5 bg-blue-50/50 rounded-xl border border-blue-100 hover:border-blue-200 transition-colors">
+                      <h4 className="font-bold text-blue-800 mb-2 text-sm uppercase tracking-wide">
+                        Containment
+                      </h4>
+                      <p className="text-sm text-gray-700 leading-relaxed">
+                        Full containment achieved within 3 hours. OT segments
+                        isolated and 5 compromised accounts suspended.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Timeline */}
+                <div className="bg-white rounded-2xl shadow-xl shadow-gray-200/50 p-8 border border-gray-100">
+                  <h3 className="text-xl font-bold text-gray-900 mb-8 flex items-center">
+                    <Clock className="mr-3 text-emerald-600 h-6 w-6" />
+                    Incident Timeline
+                  </h3>
+                  <div className="flow-root pl-2">
+                    <TimelineEvent
+                      time="10:47 AM"
+                      title="Malware Discovery"
+                      desc="Malicious executable found on engineering workstation."
+                    />
+                    <TimelineEvent
+                      time="11:15 AM"
+                      title="Incident Response"
+                      desc="CSIRT Activated immediately."
+                    />
+                    <TimelineEvent
+                      time="12:30 PM"
+                      title="SCADA Outage"
+                      desc="Visibility lost; systems unresponsive."
+                    />
+                    <TimelineEvent
+                      time="01:00 PM"
+                      title="Attack Confirmed"
+                      desc="Validated and escalated to executive level."
+                    />
+                    <TimelineEvent
+                      time="02:00 PM"
+                      title="Ransom Demand"
+                      desc="Formal demand received from attackers."
+                    />
+                    <TimelineEvent
+                      time="06:00 PM"
+                      title="Partial Restoration"
+                      desc="40% power generation safely restored."
+                      isLast={true}
+                    />
+                  </div>
+                </div>
+
+                {/* Support Section */}
+                <ContactSupport />
+              </div>
+
+              {/* Right Column: Status & Recovery */}
+              <div className="space-y-8">
+                {/* Restoration Progress */}
+                <div className="bg-white rounded-2xl shadow-xl shadow-gray-200/50 p-8 border border-gray-100">
+                  <h3 className="text-lg font-bold text-gray-900 mb-6">
+                    Recovery Metrics
+                  </h3>
+                  <RestorationBar
+                    label="Grid Stability"
+                    percentage={100}
+                    colorBg="bg-emerald-500"
+                    colorText="text-emerald-600"
+                  />
+                  <RestorationBar
+                    label="Cooling Systems"
+                    percentage={100}
+                    colorBg="bg-emerald-500"
+                    colorText="text-emerald-600"
+                  />
+                  <RestorationBar
+                    label="SCADA Visibility"
+                    percentage={68}
+                    colorBg="bg-amber-400"
+                    colorText="text-amber-600"
+                  />
+                  <RestorationBar
+                    label="Power Generation"
+                    percentage={40}
+                    colorBg="bg-orange-500"
+                    colorText="text-orange-600"
+                  />
+
+                  <div className="mt-8 pt-6 border-t border-gray-100">
+                    <div className="bg-emerald-50 rounded-xl p-4">
+                      <h4 className="text-xs font-bold text-emerald-800 uppercase tracking-wide mb-1">
+                        Estimated Completion
+                      </h4>
+                      <p className="text-2xl font-extrabold text-emerald-900">
+                        72 Hours
+                      </p>
+                      <p className="text-sm text-emerald-700 mt-1">
+                        For 95% restoration. Full recovery within 5-7 days.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Action Items */}
+                <div className="bg-white rounded-2xl shadow-xl shadow-gray-200/50 p-8 border border-gray-100">
+                  <h3 className="text-lg font-bold text-gray-900 mb-6">
+                    Ongoing Actions
+                  </h3>
+                  <ul className="space-y-4">
+                    <li className="flex items-start group">
+                      <div className="p-1 rounded bg-emerald-100 mr-3 group-hover:bg-emerald-200 transition">
+                        <ChevronRight className="h-4 w-4 text-emerald-700" />
+                      </div>
+                      <span className="text-sm font-medium text-gray-700 pt-0.5">
+                        Reimaging compromised devices.
+                      </span>
+                    </li>
+                    <li className="flex items-start group">
+                      <div className="p-1 rounded bg-emerald-100 mr-3 group-hover:bg-emerald-200 transition">
+                        <ChevronRight className="h-4 w-4 text-emerald-700" />
+                      </div>
+                      <span className="text-sm font-medium text-gray-700 pt-0.5">
+                        Validating PLC firmware integrity.
+                      </span>
+                    </li>
+                    <li className="flex items-start group">
+                      <div className="p-1 rounded bg-emerald-100 mr-3 group-hover:bg-emerald-200 transition">
+                        <ChevronRight className="h-4 w-4 text-emerald-700" />
+                      </div>
+                      <span className="text-sm font-medium text-gray-700 pt-0.5">
+                        Reviewing 2 OT network segments.
+                      </span>
+                    </li>
+                    <li className="flex items-start group">
+                      <div className="p-1 rounded bg-emerald-100 mr-3 group-hover:bg-emerald-200 transition">
+                        <ChevronRight className="h-4 w-4 text-emerald-700" />
+                      </div>
+                      <span className="text-sm font-medium text-gray-700 pt-0.5">
+                        Finalizing SCADA dashboards.
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+
+                {/* FAQ Section */}
+                <div className="bg-white rounded-2xl shadow-xl shadow-gray-200/50 p-8 border border-gray-100">
+                  <div className="flex items-center mb-6">
+                    <HelpCircle className="h-5 w-5 text-emerald-600 mr-2" />
+                    <h3 className="text-lg font-bold text-gray-900">
+                      Common Questions
+                    </h3>
+                  </div>
+                  <div className="space-y-1">
+                    <FAQItem
+                      question="Was any customer data leaked?"
+                      answer="No. Our forensic analysis confirms that no customer or employee PII was exfiltrated. The attack was strictly operational."
+                    />
+                    <FAQItem
+                      question="Is the power supply at risk?"
+                      answer="No. Manual operations have ensured 100% grid stability. Essential services remain unaffected."
+                    />
+                    <FAQItem
+                      question="When will full automation return?"
+                      answer="We expect 95% of automated systems to be back online within 72 hours."
+                    />
+                  </div>
+                </div>
+
+                {/* Compliance */}
+                <div className="bg-gray-50 rounded-2xl p-6 border border-gray-200">
+                  <div className="flex items-center mb-3">
+                    <Globe className="h-5 w-5 text-blue-600 mr-2" />
+                    <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">
+                      Regulatory Compliance
+                    </h3>
+                  </div>
+                  <p className="text-xs text-gray-500 mb-3 leading-relaxed">
+                    All mandatory notifications to energy regulators have been
+                    submitted.
+                  </p>
+                  <div className="flex items-center text-xs font-bold text-emerald-700 bg-emerald-100/50 p-2 rounded border border-emerald-100">
+                    <CheckCircle className="h-3 w-3 mr-2" />
+                    Compliant & Transparent
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+
+      // --- Main App Component ---
+      const App = () => {
+        const [currentPage, setCurrentPage] = useState("landing");
+        const [isMenuOpen, setIsMenuOpen] = useState(false);
+        const [showBanner, setShowBanner] = useState(true);
+
+        // Auto-scroll to top on page change
+        useEffect(() => {
+          window.scrollTo(0, 0);
+        }, [currentPage]);
+
+        const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+
+        return (
+          <div className="min-h-screen bg-white font-sans text-gray-900">
+            {/* Critical Incident Banner */}
+            {showBanner && (
+              <div
+                onClick={() => setCurrentPage("incident")}
+                className="bg-red-600 hover:bg-red-700 transition cursor-pointer text-white px-4 py-3 shadow-md relative z-50 flex items-center justify-center animate-fade-in-down"
+              >
+                <div className="max-w-7xl mx-auto flex items-center justify-between w-full">
+                  <div className="flex items-center mx-auto sm:mx-0">
+                    <span className="flex p-2 rounded-lg bg-red-800">
+                      <AlertTriangle className="h-6 w-6 text-white animate-pulse" />
+                    </span>
+                    <div className="ml-3 font-medium text-white">
+                      <span className="md:hidden">
+                        CRITICAL: SCADA Incident
+                      </span>
+                      <span className="hidden md:inline">
+                        CRITICAL INCIDENT: SCADA Visibility Lost - Operational
+                        Impact Detected.
+                      </span>
+                      <span className="block sm:ml-2 sm:inline-block underline font-bold">
+                        Click for Official Report & Status &rarr;
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Navbar */}
+            <Navbar
+              toggleMenu={toggleMenu}
+              isMenuOpen={isMenuOpen}
+              onNavigate={setCurrentPage}
+              currentPage={currentPage}
+            />
+
+            {/* Main Content Area */}
+            <main>
+              {currentPage === "landing" ? (
+                <>
+                  <Hero />
+                  <Features />
+
+                  {/* Additional Landing Content */}
+                  <div className="bg-gray-50 py-16">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                      <div className="lg:text-center">
+                        <h2 className="text-base text-emerald-600 font-semibold tracking-wide uppercase">
+                          Sustainability
+                        </h2>
+                        <p className="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                          A Cleaner Tomorrow
+                        </p>
+                        <p className="mt-4 max-w-2xl text-xl text-gray-500 lg:mx-auto">
+                          We are committed to reducing carbon emissions by 50%
+                          by 2030 through innovative grid technologies and
+                          renewable investments.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Footer */}
+                  <footer className="bg-slate-900 text-white py-12 border-t border-slate-800">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
+                      <div className="col-span-1">
+                        <div className="flex items-center mb-4">
+                          <div className="bg-emerald-500 p-1 rounded mr-2">
+                            <Zap className="h-4 w-4 text-white" />
+                          </div>
+                          <span className="font-bold text-lg">GreenVolt</span>
+                        </div>
+                        <p className="text-slate-400 text-sm">
+                          Empowering the world with sustainable, reliable energy
+                          solutions for a brighter future.
+                        </p>
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-semibold text-emerald-400 uppercase tracking-wider mb-4">
+                          Company
+                        </h3>
+                        <ul className="space-y-2 text-slate-400 text-sm">
+                          <li>
+                            <a href="#" className="hover:text-white">
+                              About Us
+                            </a>
+                          </li>
+                          <li>
+                            <a href="#" className="hover:text-white">
+                              Careers
+                            </a>
+                          </li>
+                          <li>
+                            <a href="#" className="hover:text-white">
+                              Press
+                            </a>
+                          </li>
+                        </ul>
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-semibold text-emerald-400 uppercase tracking-wider mb-4">
+                          Legal
+                        </h3>
+                        <ul className="space-y-2 text-slate-400 text-sm">
+                          <li>
+                            <a href="#" className="hover:text-white">
+                              Privacy
+                            </a>
+                          </li>
+                          <li>
+                            <a href="#" className="hover:text-white">
+                              Terms
+                            </a>
+                          </li>
+                        </ul>
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-semibold text-emerald-400 uppercase tracking-wider mb-4">
+                          Contact
+                        </h3>
+                        <p className="text-slate-400 text-sm">1-800-GREEN-VT</p>
+                        <p className="text-slate-400 text-sm">
+                          support@greenvolt.com
+                        </p>
+                      </div>
+                    </div>
+                  </footer>
+                </>
+              ) : (
+                <IncidentDashboard />
+              )}
+            </main>
+          </div>
+        );
+      };
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
